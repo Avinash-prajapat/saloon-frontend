@@ -1756,51 +1756,49 @@
         // ============================================
         async function loadSlots(date) {
             if (!date) return;
-
+        
             el.slotsContainer.innerHTML = `
                 <div style="text-align:center; padding:20px; color:#94a3b8;">
                     <i class="fas fa-spinner fa-spin"></i> Loading slots...
                 </div>
             `;
             el.slotInfo.textContent = '';
-
+        
             try {
                 const res = await fetch(`${CONFIG.API_BASE_URL}/api/slots?date=${date}`);
                 const slots = await res.json();
-
+        
                 if (!slots || slots.length === 0) {
                     el.slotsContainer.innerHTML = `
                         <p style="text-align:center; color:#94a3b8;">No slots available for this date</p>
                     `;
                     return;
                 }
-
+        
                 const now = new Date();
                 const currentHours = now.getHours();
                 const currentMinutes = now.getMinutes();
-                const isToday = date === new Date().toISOString().split('T')[0];
-
-                // Filter slots based on availability and slots_needed
+                const currentTotalMin = currentHours * 60 + currentMinutes;
+        
+                const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+                const isToday = date === todayStr;
+        
                 const availableSlots = [];
                 const allSlots = slots;
-
+        
                 for (let i = 0; i < allSlots.length; i++) {
                     const s = allSlots[i];
                     let isBooked = !s.available;
                     let isDisabled = false;
-
-                    // Check if this slot is in the past (with 10 min buffer)
+        
                     if (isToday && !isBooked) {
                         const [slotH, slotM] = s.time.split(':').map(Number);
                         const slotTotalMin = slotH * 60 + slotM;
-                        const currentTotalMin = currentHours * 60 + currentMinutes;
-                        
                         if (slotTotalMin <= currentTotalMin + 10) {
                             isDisabled = true;
                         }
                     }
-
-                    // Check if we can book this slot based on slots_needed
+        
                     let canBook = true;
                     if (!isBooked && !isDisabled && state.slotsNeeded > 1) {
                         for (let j = 1; j < state.slotsNeeded; j++) {
@@ -1810,12 +1808,10 @@
                                 break;
                             }
                             const nextSlot = allSlots[nextIndex];
-                            // Check if next slot is available
                             if (nextSlot.available === false) {
                                 canBook = false;
                                 break;
                             }
-                            // Check if next slot is past time
                             if (isToday) {
                                 const [nH, nM] = nextSlot.time.split(':').map(Number);
                                 const nTotalMin = nH * 60 + nM;
@@ -1826,12 +1822,11 @@
                             }
                         }
                     }
-
-                    // If slots_needed > 1 and can't book, disable this slot
+        
                     if (state.slotsNeeded > 1 && !canBook && !isBooked) {
                         isDisabled = true;
                     }
-
+        
                     availableSlots.push({
                         ...s,
                         isBooked: isBooked,
@@ -1839,13 +1834,13 @@
                         canBook: canBook
                     });
                 }
-
+        
                 el.slotsContainer.innerHTML = `
                     <div class="slots-grid">
                         ${availableSlots.map(s => {
                             let disabledClass = '';
                             let onclickAttr = '';
-
+        
                             if (s.isBooked) {
                                 disabledClass = 'booked';
                             } else if (s.isDisabled) {
@@ -1853,10 +1848,10 @@
                             } else {
                                 onclickAttr = `onclick="selectSlot('${s.id}', '${s.time}', '${s.time_ampm || s.time}')"`;
                             }
-
+        
                             return `
-                                <button class="slot-btn ${disabledClass}" 
-                                        data-id="${s.id}" 
+                                <button class="slot-btn ${disabledClass}"
+                                        data-id="${s.id}"
                                         data-time="${s.time}"
                                         ${onclickAttr}
                                         ${s.isBooked || s.isDisabled ? 'disabled' : ''}>
@@ -1867,10 +1862,10 @@
                         }).join('')}
                     </div>
                 `;
-
-                const availableCount = slots.filter(s => s.available).length;
+        
+                const availableCount = availableSlots.filter(s => !s.isBooked && !s.isDisabled).length;
                 el.slotInfo.textContent = `${availableCount} slots available`;
-
+        
             } catch (error) {
                 console.error('Error loading slots:', error);
                 el.slotsContainer.innerHTML = `
