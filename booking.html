@@ -1736,18 +1736,27 @@
         // ============================================
         function setupDatePicker() {
             const today = new Date();
-            const minDate = today.toISOString().split('T')[0];
+            const minDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
             el.bookingDate.min = minDate;
             el.bookingDate.value = minDate;
             state.selectedDate = minDate;
-
+        
             el.bookingDate.addEventListener('change', function() {
+                const selected = new Date(this.value + 'T00:00:00');
+        
+                // 🔴 Tuesday Check
+                if (selected.getDay() === 2) {
+                    showToast('⚠️ मंगलवार को सैलून बंद रहता है। कृपया दूसरी date चुनें।', 'warning');
+                    this.value = state.selectedDate;
+                    return;
+                }
+        
                 state.selectedDate = this.value;
                 state.selectedSlot = null;
                 el.step2Next.disabled = true;
                 loadSlots(this.value);
             });
-
+        
             loadSlots(minDate);
         }
 
