@@ -1816,21 +1816,19 @@
                 }
         
                 const now = new Date();
-                const currentHours = now.getHours();
-                const currentMinutes = now.getMinutes();
-                const currentTotalMin = currentHours * 60 + currentMinutes;
-        
+                const currentTotalMin = now.getHours() * 60 + now.getMinutes();
                 const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
                 const isToday = date === todayStr;
         
-                const availableSlots = [];
                 const allSlots = slots;
+                const availableSlots = [];
         
                 for (let i = 0; i < allSlots.length; i++) {
                     const s = allSlots[i];
                     let isBooked = !s.available;
                     let isDisabled = false;
         
+                    // Past time check (10 min buffer)
                     if (isToday && !isBooked) {
                         const [slotH, slotM] = s.time.split(':').map(Number);
                         const slotTotalMin = slotH * 60 + slotM;
@@ -1839,26 +1837,25 @@
                         }
                     }
         
+                    // Consecutive slots check (TIME-BASED)
                     let canBook = true;
                     if (!isBooked && !isDisabled && state.slotsNeeded > 1) {
-                        // ✅ Time-based matching (index पर भरोसा मत करो)
                         const [startH, startM] = s.time.split(':').map(Number);
                         const startTotalMin = startH * 60 + startM;
-                    
+        
                         for (let j = 1; j < state.slotsNeeded; j++) {
                             const neededTotalMin = startTotalMin + 15 * j;
                             const neededH = Math.floor(neededTotalMin / 60);
                             const neededM = neededTotalMin % 60;
                             const neededTimeStr = `${String(neededH).padStart(2, '0')}:${String(neededM).padStart(2, '0')}`;
-                    
-                            // Time से actual slot ढूंढो
+        
                             const nextSlotIndex = allSlots.findIndex(x => x.time === neededTimeStr);
-                    
+        
                             if (nextSlotIndex === -1 || allSlots[nextSlotIndex].available === false) {
                                 canBook = false;
                                 break;
                             }
-                    
+        
                             if (isToday) {
                                 const nTotalMin = neededH * 60 + neededM;
                                 if (nTotalMin <= currentTotalMin + 10) {
@@ -1919,15 +1916,30 @@
                 `;
             }
         }
-
         // ============================================
         // SELECT SLOT
         // ============================================
         function selectSlot(slotId, slotTime, slotAmpm) {
-            state.selectedSlot = { id: slotId, time: slotTime, ampm: slotAmpm };
-        
             const allSlotBtns = Array.from(document.querySelectorAll('.slot-btn'));
             const selectedIndex = allSlotBtns.findIndex(btn => btn.dataset.id === slotId);
+        
+            if (selectedIndex === -1) return;
+        
+            // अगर clicked button disabled/booked है तो return
+            if (allSlotBtns[selectedIndex].classList.contains('disabled') ||
+                allSlotBtns[selectedIndex].classList.contains('booked')) {
+                showToast('⚠️ यह slot उपलब्ध नहीं है', 'warning');
+                return;
+            }
+        
+            // Consecutive slots के लिए कुल जगह check करो
+            const slotsNeeded = state.slotsNeeded || 1;
+            if (selectedIndex + slotsNeeded > allSlotBtns.length) {
+                showToast('⚠️ पर्याप्त slots उपलब्ध नहीं हैं', 'warning');
+                return;
+            }
+        
+            state.selectedSlot = { id: slotId, time: slotTime, ampm: slotAmpm };
         
             allSlotBtns.forEach(btn => {
                 btn.classList.remove('selected', 'preview-selected');
@@ -1936,24 +1948,23 @@
             allSlotBtns.forEach((btn, idx) => {
                 if (idx === selectedIndex) {
                     btn.classList.add('selected');
-                } else if (idx > selectedIndex && idx < selectedIndex + state.slotsNeeded) {
+                } else if (idx > selectedIndex && idx < selectedIndex + slotsNeeded) {
                     btn.classList.add('preview-selected');
                 }
             });
         
             el.step2Next.disabled = false;
         
-            // ✅ Safe endTime calculation
-            if (state.slotsNeeded > 1) {
-                const endIndex = selectedIndex + state.slotsNeeded - 1;
+            if (slotsNeeded > 1) {
+                const endIndex = selectedIndex + slotsNeeded - 1;
                 const endBtn = allSlotBtns[endIndex];
                 const endTime = endBtn ? endBtn.dataset.time : '';
                 const endAmpm = endBtn ? endBtn.querySelector('.ampm')?.textContent || '' : '';
         
                 if (endTime) {
-                    showToast(`✓ ${slotTime} से ${endTime} ${endAmpm} तक selected (${state.slotsNeeded} slots)`, 'success');
+                    showToast(`✓ ${slotTime} से ${endTime} ${endAmpm} तक selected (${slotsNeeded} slots)`, 'success');
                 } else {
-                    showToast(`✓ ${slotTime} ${slotAmpm} selected (${state.slotsNeeded} slots)`, 'success');
+                    showToast(`✓ ${slotTime} ${slotAmpm} selected (${slotsNeeded} slots)`, 'success');
                 }
             } else {
                 showToast(`✓ ${slotTime} ${slotAmpm} selected`, 'success');
