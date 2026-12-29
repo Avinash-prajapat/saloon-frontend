@@ -1,91 +1,200 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>My Profile - Premium Salon</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <title>My Profile — Premium Salon</title>
     <link rel="icon" type="image/png" href="image.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <script>
+        (function() {
+            try {
+                const saved = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+            } catch (e) {}
+        })();
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background: #f1f5f9;
-            color: #0f172a;
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-soft: rgba(16, 185, 129, 0.10);
+            --accent: #f59e0b;
+            --accent-soft: rgba(245, 158, 11, 0.12);
+            --bg: #f8fafc;
+            --bg-alt: #ffffff;
+            --card: #ffffff;
+            --dark: #0f172a;
+            --gray: #64748b;
+            --gray-light: #94a3b8;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.12);
+            --shadow-xl: 0 30px 60px rgba(15, 23, 42, 0.18);
+            --radius-sm: 10px;
+            --radius: 16px;
+            --radius-lg: 24px;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-bg: linear-gradient(180deg, #0b1222 0%, #101a2e 100%);
+            --header-bg: rgba(255, 255, 255, 0.85);
         }
 
-        a { text-decoration: none; color: inherit; }
+        [data-theme="dark"] {
+            --bg: #0b1222;
+            --bg-alt: #101a2e;
+            --card: #141f36;
+            --dark: #f1f5f9;
+            --gray: #94a3b8;
+            --gray-light: #64748b;
+            --border: #1e293b;
+            --primary-soft: rgba(16, 185, 129, 0.15);
+            --accent-soft: rgba(245, 158, 11, 0.18);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 30px 60px rgba(0, 0, 0, 0.6);
+            --sidebar-bg: linear-gradient(180deg, #060a14 0%, #0b1222 100%);
+            --header-bg: rgba(11, 18, 34, 0.85);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+        button { font-family: inherit; }
+        img { max-width: 100%; display: block; }
+        ::selection { background: rgba(16, 185, 129, 0.25); }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #334155; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        :focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
 
         /* ===== SIDEBAR ===== */
         .sidebar {
             position: fixed;
             top: 0;
-            left: -280px;
-            width: 280px;
+            left: -320px;
+            width: 320px;
             height: 100%;
-            background: #0f172a;
-            color: #94a3b8;
+            background: var(--sidebar-bg);
+            color: #cbd5e1;
             z-index: 1000;
-            transition: left 0.3s ease;
-            padding: 20px 0;
+            transition: left var(--transition);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
             overflow-y: auto;
-            box-shadow: 4px 0 20px rgba(0,0,0,0.2);
         }
 
         .sidebar.open { left: 0; }
 
+        .sidebar-header {
+            padding: 28px 24px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
         .sidebar .logo {
-            padding: 0 24px 20px;
-            border-bottom: 1px solid #1e293b;
-            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .sidebar .logo i {
+            font-size: 24px;
+            color: var(--primary);
+            background: rgba(16, 185, 129, 0.12);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .sidebar .logo h2 {
             color: white;
-            font-size: 20px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
         }
 
-        .sidebar .logo h2 i { color: #10b981; }
-        .sidebar .logo h2 span { color: #10b981; }
-        .sidebar .logo p { font-size: 12px; color: #64748b; margin-top: 2px; }
+        .sidebar .logo h2 span { color: var(--primary); }
+
+        .sidebar .tagline {
+            font-size: 11.5px;
+            color: #94a3b8;
+            font-style: italic;
+            letter-spacing: 0.4px;
+            padding-left: 56px;
+        }
 
         .sidebar .user-info {
-            padding: 0 24px 16px;
-            border-bottom: 1px solid #1e293b;
-            margin-bottom: 12px;
+            padding: 20px 24px;
             display: flex;
             align-items: center;
             gap: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(16, 185, 129, 0.05);
         }
 
         .sidebar .user-info .avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: #10b981;
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 20px;
+            font-size: 21px;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+            flex-shrink: 0;
         }
 
-        .sidebar .user-info .details .name { color: white; font-weight: 600; font-size: 15px; }
-        .sidebar .user-info .details .role { font-size: 12px; color: #64748b; }
+        .sidebar .user-info .details { overflow: hidden; }
+        .sidebar .user-info .details .name {
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sidebar .user-info .details .role {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
 
         .sidebar .nav-links {
             list-style: none;
-            padding: 0 12px;
+            padding: 16px 14px;
+            flex: 1;
         }
 
         .sidebar .nav-links li { margin-bottom: 4px; }
@@ -94,137 +203,217 @@
             display: flex;
             align-items: center;
             gap: 14px;
-            padding: 12px 16px;
-            border-radius: 10px;
-            color: #94a3b8;
-            font-size: 14px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            color: #cbd5e1;
+            font-size: 14.5px;
             font-weight: 500;
-            transition: all 0.2s;
+            transition: var(--transition);
+            position: relative;
         }
 
         .sidebar .nav-links li a:hover,
         .sidebar .nav-links li a.active {
-            background: #1e293b;
+            background: rgba(16, 185, 129, 0.12);
             color: white;
         }
 
-        .sidebar .nav-links li a i { width: 20px; text-align: center; font-size: 16px; }
+        .sidebar .nav-links li a.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .sidebar .nav-links li a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+            color: #94a3b8;
+            transition: var(--transition);
+        }
+
+        .sidebar .nav-links li a:hover i,
+        .sidebar .nav-links li a.active i { color: var(--primary); }
 
         .sidebar .nav-divider {
             height: 1px;
-            background: #1e293b;
-            margin: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            margin: 8px 24px;
         }
 
         .sidebar .logout-btn {
             display: flex;
             align-items: center;
             gap: 14px;
-            padding: 12px 16px;
-            border-radius: 10px;
-            color: #ef4444;
-            font-size: 14px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            color: #f87171;
+            font-size: 14.5px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: var(--transition);
             border: none;
             background: none;
-            width: calc(100% - 24px);
-            margin: 0 12px;
-            font-family: inherit;
+            width: calc(100% - 28px);
+            margin: 0 14px 14px;
         }
 
-        .sidebar .logout-btn:hover { background: #1e293b; }
-        .sidebar .logout-btn i { width: 20px; text-align: center; font-size: 16px; }
+        .sidebar .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+        }
+
+        .sidebar .logout-btn i { width: 20px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+        }
 
         .sidebar-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
             z-index: 999;
-            display: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
             backdrop-filter: blur(4px);
         }
 
-        .sidebar-overlay.active { display: block; }
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
 
+        /* ===== MAIN ===== */
         .main-content {
             flex: 1;
-            margin-left: 0;
-            transition: margin-left 0.3s ease;
             min-height: 100vh;
             width: 100%;
+            display: flex;
+            flex-direction: column;
         }
 
         /* ===== HEADER ===== */
         header {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
             position: sticky;
             top: 0;
             z-index: 100;
-            backdrop-filter: blur(12px);
-            background: rgba(255,255,255,0.92);
+            background: var(--header-bg);
+            backdrop-filter: saturate(180%) blur(16px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.4s ease;
         }
 
         .header-inner {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 20px;
+            padding: 14px 28px;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
         }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+        .header-left { display: flex; align-items: center; gap: 14px; }
 
         .menu-toggle {
-            background: none;
+            background: var(--primary-soft);
             border: none;
-            font-size: 22px;
-            color: #0f172a;
+            font-size: 20px;
+            color: var(--primary-dark);
             cursor: pointer;
-            padding: 8px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 8px;
-            transition: all 0.2s;
+            border-radius: 12px;
+            transition: var(--transition);
         }
 
-        .menu-toggle:hover { background: #f1f5f9; color: #10b981; }
+        .menu-toggle:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+        }
 
         .logo-header {
-            font-size: 18px;
-            font-weight: 800;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .logo-header i { color: #10b981; font-size: 20px; }
-        .logo-header span { color: #10b981; }
-
-        .header-right .user-badge-mini {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--dark);
             display: flex;
             align-items: center;
             gap: 10px;
-            background: #f1f5f9;
-            padding: 4px 12px 4px 8px;
-            border-radius: 20px;
+            letter-spacing: -0.4px;
         }
 
-        .header-right .user-badge-mini .avatar-mini {
-            width: 30px;
-            height: 30px;
+        .logo-header i {
+            color: var(--primary);
+            font-size: 20px;
+            background: var(--primary-soft);
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-header span { color: var(--primary); }
+
+        .header-right { display: flex; align-items: center; gap: 10px; }
+
+        .theme-toggle {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            color: var(--dark);
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle .fa-sun { display: none; }
+        [data-theme="dark"] .theme-toggle .fa-sun { display: inline-block; }
+        [data-theme="dark"] .theme-toggle .fa-moon { display: none; }
+
+        .user-badge-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            padding: 5px 14px 5px 6px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-badge-mini .avatar-mini {
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            background: #10b981;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             display: flex;
             align-items: center;
@@ -233,271 +422,429 @@
             font-size: 13px;
         }
 
-        .header-right .user-badge-mini .name-mini {
+        .user-badge-mini .name-mini {
             font-weight: 600;
             font-size: 13px;
-            color: #0f172a;
+            color: var(--dark);
         }
 
         /* ===== PROFILE PAGE ===== */
         .profile-page {
-            padding: 24px 20px 60px;
+            padding: 40px 28px 80px;
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
         }
 
+        .page-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .page-header .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--primary-dark);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .page-header .eyebrow i { color: var(--accent); }
+
+        .page-header h1 {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--dark);
+            letter-spacing: -0.8px;
+            line-height: 1.2;
+        }
+
+        .page-header h1 span { color: var(--primary); }
+
+        /* ===== PROFILE HERO ===== */
         .profile-header {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 22px;
             flex-wrap: wrap;
             margin-bottom: 24px;
-            background: white;
-            padding: 24px;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
+            background: var(--card);
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
         }
 
         .profile-header .avatar-large {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: #10b981;
+            width: 88px;
+            height: 88px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-size: 32px;
+            font-weight: 800;
+            font-size: 36px;
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.35);
+            flex-shrink: 0;
         }
 
+        .profile-header .info { flex: 1; min-width: 200px; }
+
         .profile-header .info h1 {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: 800;
+            color: var(--dark);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
         }
 
         .profile-header .info p {
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .profile-header .info .role-badge {
-            display: inline-block;
-            background: #d1fae5;
-            color: #059669;
-            padding: 2px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
+            color: var(--gray);
+            font-size: 14.5px;
             margin-top: 4px;
-        }
-
-        .btn-edit-profile {
-            margin-left: auto;
-            background: #10b981;
-            color: white;
-            padding: 8px 20px;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: inherit;
-            display: inline-flex;
+            display: flex;
             align-items: center;
             gap: 6px;
         }
 
+        .profile-header .info p i { color: var(--primary); }
+
+        .profile-header .info .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .btn-edit-profile {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 11px 22px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+        }
+
         .btn-edit-profile:hover {
-            background: #059669;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-edit-profile.cancel {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28);
+        }
+
+        .btn-edit-profile.cancel:hover {
+            box-shadow: 0 12px 26px rgba(239, 68, 68, 0.4);
         }
 
         /* ===== PROFILE CARD ===== */
         .profile-card {
-            background: white;
-            border-radius: 16px;
-            padding: 24px;
-            border: 1px solid #e2e8f0;
-            max-width: 600px;
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
         }
 
         .profile-card .section-title {
             font-size: 18px;
             font-weight: 700;
-            margin-bottom: 16px;
+            margin-bottom: 24px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.3px;
         }
 
-        .profile-card .form-group {
-            margin-bottom: 16px;
+        .profile-card .section-title i {
+            color: var(--primary);
+            background: var(--primary-soft);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
         }
+
+        .profile-card .form-group { margin-bottom: 20px; }
 
         .profile-card .form-group label {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 6px;
             font-weight: 600;
-            font-size: 13px;
-            color: #0f172a;
-            margin-bottom: 4px;
+            font-size: 13.5px;
+            color: var(--dark);
+            margin-bottom: 8px;
+            letter-spacing: 0.2px;
         }
+
+        .profile-card .form-group label .required { color: #ef4444; }
 
         .profile-card .form-group input {
             width: 100%;
-            padding: 10px 14px;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            font-size: 14px;
+            padding: 13px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 14.5px;
             font-family: inherit;
-            transition: all 0.2s;
-            background: #f8fafc;
+            transition: var(--transition);
+            background: var(--bg);
+            color: var(--dark);
         }
+
+        .profile-card .form-group input::placeholder { color: var(--gray-light); }
 
         .profile-card .form-group input:focus {
             outline: none;
-            border-color: #10b981;
-            background: white;
+            border-color: var(--primary);
+            background: var(--card);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
         }
 
-        .profile-card .form-group input:disabled {
-            background: #f1f5f9;
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .profile-card .form-group .input-readonly {
-            background: #f1f5f9;
-            color: #94a3b8;
+        .profile-card .form-group input:disabled,
+        .profile-card .form-group input.input-readonly {
+            background: var(--border);
+            color: var(--gray);
             cursor: not-allowed;
         }
 
         .profile-card .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 18px;
         }
 
-        .profile-card .btn-save {
-            background: #10b981;
-            color: white;
-            padding: 12px 24px;
-            border: none;
+        .profile-card .helper-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--gray);
+            background: var(--primary-soft);
+            padding: 10px 14px;
             border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .profile-card .helper-note i { color: var(--primary-dark); }
+
+        .profile-card .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
             font-weight: 600;
             font-size: 15px;
             cursor: pointer;
-            transition: all 0.2s;
-            font-family: inherit;
+            transition: var(--transition);
             width: 100%;
-            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
         }
 
-        .profile-card .btn-save:hover {
-            background: #059669;
+        .profile-card .btn-save:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 34px rgba(16, 185, 129, 0.4);
         }
 
         .profile-card .btn-save:disabled {
-            background: #94a3b8;
+            background: var(--border);
+            color: var(--gray);
             cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
         }
 
         .profile-card .btn-save .loading-spinner {
             display: inline-block;
             width: 18px;
             height: 18px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-top: 3px solid white;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .profile-card .edit-hint {
-            font-size: 13px;
-            color: #94a3b8;
-            margin-top: 8px;
+            font-size: 12.5px;
+            color: var(--gray);
+            margin-top: 14px;
             text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
+
+        .profile-card .edit-hint i { color: var(--primary); }
 
         /* ===== TOAST ===== */
-        .toast {
+        #toastContainer {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 14px 22px;
-            border-radius: 12px;
-            color: white;
-            font-weight: 500;
+            top: 24px;
+            right: 24px;
             z-index: 2000;
-            animation: slideUp 0.3s ease;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            max-width: 380px;
-            font-size: 14px;
         }
 
-        .toast-success { background: #10b981; }
-        .toast-error { background: #ef4444; }
-        .toast-info { background: #3b82f6; }
+        .toast {
+            padding: 15px 24px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 500;
+            box-shadow: var(--shadow-xl);
+            max-width: 420px;
+            font-size: 14.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        .toast-success { background: linear-gradient(135deg, #10b981, #059669); }
+        .toast-error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .toast-info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== FLOATING WHATSAPP ===== */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            z-index: 900;
+            box-shadow: 0 10px 28px rgba(37, 211, 102, 0.4);
+            transition: var(--transition);
+            animation: pulse 2.5s infinite;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1) translateY(-3px);
+            box-shadow: 0 16px 36px rgba(37, 211, 102, 0.55);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 28px rgba(37, 211, 102, 0.4); }
+            50% { box-shadow: 0 10px 28px rgba(37, 211, 102, 0.4), 0 0 0 14px rgba(37, 211, 102, 0.0); }
         }
 
         /* ===== RESPONSIVE ===== */
         @media (max-width: 480px) {
+            .profile-page { padding: 24px 18px 56px; }
+            .page-header h1 { font-size: 26px; letter-spacing: -0.6px; }
             .profile-header {
                 flex-direction: column;
                 text-align: center;
-                padding: 20px;
+                padding: 22px 18px;
             }
-
+            .profile-header .avatar-large { width: 76px; height: 76px; font-size: 30px; }
+            .profile-header .info h1 { font-size: 21px; }
+            .profile-header .info p { justify-content: center; }
             .profile-header .btn-edit-profile {
                 margin-left: 0;
                 width: 100%;
                 justify-content: center;
             }
-
-            .profile-card .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .sidebar { width: 260px; left: -260px; }
+            .profile-card { padding: 22px 18px; }
+            .profile-card .form-row { grid-template-columns: 1fr; gap: 0; }
+            .sidebar { width: 280px; left: -280px; }
             .sidebar.open { left: 0; }
-
-            .header-inner { padding: 10px 14px; }
-            .logo-header { font-size: 16px; }
-            .header-right .user-badge-mini .name-mini { display: none; }
-
-            .profile-page { padding: 16px 12px 40px; }
-
-            .toast { max-width: 90%; right: 5%; bottom: 10px; font-size: 13px; padding: 12px 18px; }
-
-            .menu-toggle { font-size: 18px; padding: 6px; }
+            .header-inner { padding: 12px 18px; }
+            .logo-header { font-size: 17px; }
+            .logo-header i { width: 34px; height: 34px; font-size: 15px; }
+            .menu-toggle, .theme-toggle { width: 40px; height: 40px; font-size: 16px; }
+            .user-badge-mini .name-mini { display: none; }
+            .user-badge-mini { padding: 4px 4px; }
+            #toastContainer { top: 16px; right: 16px; left: 16px; }
+            .toast { max-width: 100%; font-size: 13.5px; padding: 13px 18px; }
+            .whatsapp-float { width: 50px; height: 50px; font-size: 24px; bottom: 16px; left: 16px; }
         }
 
         @media (min-width: 481px) and (max-width: 1024px) {
-            .sidebar { width: 260px; left: -260px; }
+            .sidebar { width: 290px; left: -290px; }
             .sidebar.open { left: 0; }
         }
 
-        @media (min-width: 1025px) {
-            .sidebar { left: -280px; }
-            .sidebar.open { left: 0; }
-            .menu-toggle { font-size: 22px; padding: 8px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- ===== SIDEBAR ===== -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <div class="sidebar" id="sidebar">
-        <div class="logo">
-            <h2><i class="fas fa-scissors"></i> Premium<span>Salon</span></h2>
-            <p>My Profile</p>
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-scissors"></i>
+                <h2>Premium<span>Salon</span></h2>
+            </div>
+            <p class="tagline">Excellence in Every Cut</p>
         </div>
 
         <div class="user-info">
@@ -521,12 +868,14 @@
         <button class="logout-btn" onclick="logout()">
             <i class="fas fa-sign-out-alt"></i> Logout
         </button>
+
+        <div class="sidebar-footer">
+            <p>&copy; 2026 PremiumSalon</p>
+        </div>
     </div>
 
-    <!-- ===== MAIN CONTENT ===== -->
     <div class="main-content">
 
-        <!-- ===== HEADER ===== -->
         <header>
             <div class="header-inner">
                 <div class="header-left">
@@ -542,96 +891,95 @@
                         <div class="avatar-mini" id="headerAvatar">C</div>
                         <span class="name-mini" id="headerName">Customer</span>
                     </div>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                        <i class="fas fa-moon"></i>
+                        <i class="fas fa-sun"></i>
+                    </button>
                 </div>
             </div>
         </header>
 
-        <!-- ===== PROFILE PAGE ===== -->
         <section class="profile-page">
-            <div class="container" style="max-width:800px; margin:0 auto;">
 
-                <!-- Profile Header -->
-                <div class="profile-header">
-                    <div class="avatar-large" id="profileAvatar">C</div>
-                    <div class="info">
-                        <h1 id="profileName">Customer</h1>
-                        <p id="profilePhone">+91 98765 43210</p>
-                        <span class="role-badge" id="profileRole">Customer</span>
-                    </div>
-                    <button class="btn-edit-profile" onclick="toggleEdit()">
-                        <i class="fas fa-edit"></i> Edit Profile
-                    </button>
+            <div class="page-header">
+                <div class="eyebrow">
+                    <i class="fas fa-user-shield"></i> Account settings
                 </div>
+                <h1>My <span>Profile</span></h1>
+            </div>
 
-                <!-- Profile Card -->
-                <div class="profile-card">
-                    <div class="section-title"><i class="fas fa-user-circle"></i> Personal Information</div>
+            <div class="profile-header">
+                <div class="avatar-large" id="profileAvatar">C</div>
+                <div class="info">
+                    <h1 id="profileName">Customer</h1>
+                    <p><i class="fas fa-phone"></i> <span id="profilePhone">+91 98765 43210</span></p>
+                    <span class="role-badge" id="profileRole">Customer</span>
+                </div>
+                <button class="btn-edit-profile" onclick="toggleEdit()">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </button>
+            </div>
 
-                    <form id="profileForm" onsubmit="updateProfile(event)">
+            <div class="profile-card">
+                <div class="section-title"><i class="fas fa-user-circle"></i> Personal Information</div>
+
+                <form id="profileForm" onsubmit="updateProfile(event)">
+                    <div class="form-group">
+                        <label>Full Name <span class="required">*</span></label>
+                        <input type="text" id="fullName" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-row">
                         <div class="form-group">
-                            <label>Full Name <span style="color:#ef4444;">*</span></label>
-                            <input type="text" id="fullName" placeholder="Enter your full name" required>
+                            <label>Phone Number</label>
+                            <input type="tel" id="phone" disabled class="input-readonly">
                         </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Phone Number</label>
-                                <input type="tel" id="phone" disabled class="input-readonly">
-                            </div>
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" id="email" placeholder="Enter your email">
-                            </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="Enter your email">
                         </div>
+                    </div>
 
+                    <div class="form-row">
                         <div class="form-group">
                             <label>Password</label>
-                            <input type="password" id="password" placeholder="Enter new password (leave blank to keep current)">
+                            <input type="password" id="password" placeholder="New password (optional)">
                         </div>
-
                         <div class="form-group">
                             <label>Confirm Password</label>
                             <input type="password" id="confirmPassword" placeholder="Confirm new password">
                         </div>
-
-                        <div class="form-group" style="margin-top:4px;">
-                            <label style="font-weight:400; font-size:12px; color:#94a3b8;">
-                                <i class="fas fa-info-circle"></i> Phone number cannot be changed. Contact support for assistance.
-                            </label>
-                        </div>
-
-                        <button type="submit" class="btn-save" id="saveBtn">
-                            <i class="fas fa-save"></i> Save Changes
-                        </button>
-                    </form>
-
-                    <div class="edit-hint">
-                        <i class="fas fa-lock"></i> Your data is secure and private.
                     </div>
-                </div>
 
+                    <div class="helper-note">
+                        <i class="fas fa-info-circle"></i>
+                        Phone number cannot be changed. Contact support for assistance.
+                    </div>
+
+                    <button type="submit" class="btn-save" id="saveBtn">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
+
+                <div class="edit-hint">
+                    <i class="fas fa-lock"></i> Your data is secure and private.
+                </div>
             </div>
+
         </section>
 
     </div>
 
-    <!-- ===== TOAST ===== -->
+    <a href="https://wa.me/919876543210?text=Hi%20PremiumSalon%2C%20I%20need%20help%20with%20my%20account"
+       class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
     <div id="toastContainer"></div>
 
-    <!-- ============================================
-    JAVASCRIPT - COMPLETE PROFILE LOGIC
-    ============================================ -->
     <script>
-        // ============================================
-        // CONFIG
-        // ============================================
-        const CONFIG = {
-            API_BASE_URL: 'https://avinashKumar8235.pythonanywhere.com',
-        };
+        const CONFIG = { API_BASE_URL: 'https://avinashKumar8235.pythonanywhere.com' };
 
-        // ============================================
-        // DOM REFS
-        // ============================================
         const el = {
             headerName: document.getElementById('headerName'),
             headerAvatar: document.getElementById('headerAvatar'),
@@ -652,17 +1000,24 @@
             sidebar: document.getElementById('sidebar'),
             sidebarOverlay: document.getElementById('sidebarOverlay'),
             menuToggle: document.getElementById('menuToggle'),
+            themeToggle: document.getElementById('themeToggle'),
         };
 
-        // ============================================
-        // STATE
-        // ============================================
         let user = {};
         let isEditMode = false;
 
-        // ============================================
-        // SIDEBAR FUNCTIONS
-        // ============================================
+        /* ===== THEME ===== */
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
+        /* ===== SIDEBAR ===== */
         function openSidebar() {
             el.sidebar.classList.add('open');
             el.sidebarOverlay.classList.add('active');
@@ -676,16 +1031,9 @@
         }
 
         function toggleSidebar() {
-            if (el.sidebar.classList.contains('open')) {
-                closeSidebar();
-            } else {
-                openSidebar();
-            }
+            el.sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
         }
 
-        // ============================================
-        // INIT
-        // ============================================
         document.addEventListener('DOMContentLoaded', function() {
             const token = localStorage.getItem('token');
             user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -698,7 +1046,8 @@
             displayUserInfo(user);
             loadUserProfile(token);
 
-            // Sidebar events
+            el.themeToggle.addEventListener('click', toggleTheme);
+
             el.menuToggle.addEventListener('click', function(e) {
                 e.stopPropagation();
                 toggleSidebar();
@@ -707,24 +1056,24 @@
             el.sidebarOverlay.addEventListener('click', closeSidebar);
 
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && el.sidebar.classList.contains('open')) {
-                    closeSidebar();
-                }
+                if (e.key === 'Escape' && el.sidebar.classList.contains('open')) closeSidebar();
             });
 
             document.querySelector('.main-content').addEventListener('click', function(e) {
-                if (el.sidebar.classList.contains('open') && !e.target.closest('.sidebar') && !e.target.closest(
-                        '.menu-toggle')) {
+                if (el.sidebar.classList.contains('open') &&
+                    !e.target.closest('.sidebar') &&
+                    !e.target.closest('.menu-toggle')) {
                     closeSidebar();
                 }
             });
-
-            console.log('✅ Profile Page Loaded');
         });
 
-        // ============================================
-        // DISPLAY USER INFO
-        // ============================================
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'theme' && e.newValue) {
+                document.documentElement.setAttribute('data-theme', e.newValue);
+            }
+        });
+
         function displayUserInfo(user) {
             const name = user.name || 'Customer';
             const initial = name[0].toUpperCase();
@@ -742,19 +1091,13 @@
             el.phone.value = user.phone || '';
         }
 
-        // ============================================
-        // LOAD USER PROFILE
-        // ============================================
         async function loadUserProfile(token) {
             try {
                 const response = await fetch(`${CONFIG.API_BASE_URL}/api/auth/me`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
-                if (response.status === 401) {
-                    logout();
-                    return;
-                }
+                if (response.status === 401) { logout(); return; }
 
                 const data = await response.json();
                 if (data.id) {
@@ -767,30 +1110,25 @@
             }
         }
 
-        // ============================================
-        // TOGGLE EDIT MODE
-        // ============================================
         function toggleEdit() {
             isEditMode = !isEditMode;
-            const inputs = [el.fullName, el.email, el.password, el.confirmPassword];
-            inputs.forEach(input => {
-                if (input === el.fullName || input === el.email) {
-                    input.disabled = !isEditMode;
-                    input.classList.toggle('input-readonly', !isEditMode);
-                }
+            [el.fullName, el.email].forEach(input => {
+                input.disabled = !isEditMode;
+                input.classList.toggle('input-readonly', !isEditMode);
             });
+
             if (!isEditMode) {
                 el.password.value = '';
                 el.confirmPassword.value = '';
             }
+
             const btn = document.querySelector('.btn-edit-profile');
-            btn.innerHTML = isEditMode ? '<i class="fas fa-times"></i> Cancel' : '<i class="fas fa-edit"></i> Edit Profile';
-            btn.style.background = isEditMode ? '#ef4444' : '#10b981';
+            btn.classList.toggle('cancel', isEditMode);
+            btn.innerHTML = isEditMode
+                ? '<i class="fas fa-times"></i> Cancel'
+                : '<i class="fas fa-edit"></i> Edit Profile';
         }
 
-        // ============================================
-        // UPDATE PROFILE
-        // ============================================
         async function updateProfile(event) {
             event.preventDefault();
 
@@ -816,14 +1154,8 @@
 
             const token = localStorage.getItem('token');
 
-            const updateData = {
-                name: name,
-                email: email
-            };
-
-            if (password) {
-                updateData.password = password;
-            }
+            const updateData = { name: name, email: email };
+            if (password) updateData.password = password;
 
             el.saveBtn.disabled = true;
             el.saveBtn.innerHTML = '<span class="loading-spinner"></span> Saving...';
@@ -841,19 +1173,14 @@
                 const result = await response.json();
 
                 if (result.success || result.id) {
-                    // Update local storage
                     const updatedUser = { ...user, name: name, email: email };
                     localStorage.setItem('user', JSON.stringify(updatedUser));
                     user = updatedUser;
 
-                    // Update UI
                     displayUserInfo(updatedUser);
                     showToast('✅ Profile updated successfully!', 'success');
 
-                    // Exit edit mode
-                    if (isEditMode) {
-                        toggleEdit();
-                    }
+                    if (isEditMode) toggleEdit();
                 } else {
                     showToast('❌ ' + (result.error || 'Failed to update profile'), 'error');
                 }
@@ -867,32 +1194,27 @@
             el.saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
         }
 
-        // ============================================
-        // LOGOUT
-        // ============================================
         function logout() {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             window.location.href = 'login.html';
         }
 
-        // ============================================
-        // TOAST
-        // ============================================
         function showToast(message, type = 'info') {
             const container = el.toastContainer;
             const className = type === 'success' ? 'toast-success' :
                 type === 'error' ? 'toast-error' : 'toast-info';
+            const icon = type === 'success' ? 'check-circle' :
+                        type === 'error' ? 'exclamation-circle' : 'info-circle';
 
-            container.innerHTML = `<div class="toast ${className}">${message}</div>`;
-
-            setTimeout(() => {
-                container.innerHTML = '';
-            }, 4000);
+            container.innerHTML = `
+                <div class="toast ${className}">
+                    <i class="fas fa-${icon}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            setTimeout(() => container.innerHTML = '', 4000);
         }
-
-        console.log('✅ Profile Page Loaded');
-        console.log('📡 API URL:', CONFIG.API_BASE_URL);
     </script>
 </body>
 </html>
