@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link rel="icon" type="image/png" href="image.png">
+    <script>
+        (function() {
+            try {
+                const saved = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+            } catch (e) {}
+        })();
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -362,11 +371,7 @@
 
         .logo-header span { color: var(--primary); }
 
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .header-right { display: flex; align-items: center; gap: 10px; }
 
         .theme-toggle {
             background: var(--bg-alt);
@@ -1124,7 +1129,6 @@
 </head>
 <body>
 
-    <!-- ===== SIDEBAR ===== -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <div class="sidebar" id="sidebar">
@@ -1153,7 +1157,6 @@
         </div>
     </div>
 
-    <!-- ===== MAIN ===== -->
     <div class="main-content">
 
         <div id="tuesdayWarning" class="tuesday-warning">
@@ -1180,7 +1183,6 @@
             </div>
         </header>
 
-        <!-- HERO -->
         <section class="hero">
             <div class="hero-content">
                 <div class="hero-eyebrow">
@@ -1213,7 +1215,6 @@
             </div>
         </section>
 
-        <!-- SERVICES PREVIEW -->
         <section class="section">
             <div class="section-header">
                 <h2>
@@ -1230,7 +1231,6 @@
             </div>
         </section>
 
-        <!-- FEATURES -->
         <section class="features-section">
             <div class="features-grid">
                 <div class="feature-item">
@@ -1256,7 +1256,6 @@
             </div>
         </section>
 
-        <!-- CREDITS -->
         <section class="credits-section">
             <div class="credits-content">
                 <h3>About <span>This Shop</span></h3>
@@ -1274,7 +1273,6 @@
             </div>
         </section>
 
-        <!-- FOOTER -->
         <footer>
             <div class="footer-inner">
                 <div class="footer-brand">
@@ -1314,7 +1312,6 @@
 
     </div>
 
-    <!-- Floating WhatsApp -->
     <a href="https://wa.me/919876543210?text=Hi%20PremiumSalon%2C%20I%20want%20to%20book%20an%20appointment"
        class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
         <i class="fab fa-whatsapp"></i>
@@ -1342,12 +1339,6 @@
         function applyTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
-        }
-
-        function initTheme() {
-            const saved = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            applyTheme(saved || (prefersDark ? 'dark' : 'light'));
         }
 
         function toggleTheme() {
@@ -1434,7 +1425,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            initTheme();
             loadServices();
             updateSidebarUI();
             checkTuesday();
@@ -1459,6 +1449,13 @@
                     closeSidebar();
                 }
             });
+        });
+
+        /* ===== MULTI-TAB THEME SYNC ===== */
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'theme' && e.newValue) {
+                document.documentElement.setAttribute('data-theme', e.newValue);
+            }
         });
 
         async function loadServices() {
