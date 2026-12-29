@@ -598,7 +598,7 @@
             color: var(--dark);
         }
 
-        .slot-btn:hover:not(.booked):not(.disabled) {
+        .slot-btn:hover:not(.booked):not(.disabled):not(.selected):not(.preview-selected) {
             border-color: var(--primary);
             background: #f0fdf4;
             color: var(--primary);
@@ -609,6 +609,16 @@
             background: var(--primary);
             color: white;
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .slot-btn.preview-selected {
+            border-color: var(--primary);
+            background: #d1fae5;
+            color: var(--primary-dark);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+        }
+        
+        .slot-btn.preview-selected .ampm {
+            color: var(--primary-dark);
         }
 
         .slot-btn.booked {
@@ -1874,13 +1884,32 @@
         // ============================================
         function selectSlot(slotId, slotTime, slotAmpm) {
             state.selectedSlot = { id: slotId, time: slotTime, ampm: slotAmpm };
-            document.querySelectorAll('.slot-btn').forEach(btn => {
-                btn.classList.toggle('selected', btn.dataset.id === slotId);
+        
+            const allSlotBtns = Array.from(document.querySelectorAll('.slot-btn'));
+            const selectedIndex = allSlotBtns.findIndex(btn => btn.dataset.id === slotId);
+        
+            allSlotBtns.forEach(btn => {
+                btn.classList.remove('selected', 'preview-selected');
             });
+        
+            allSlotBtns.forEach((btn, idx) => {
+                if (idx === selectedIndex) {
+                    btn.classList.add('selected');
+                } else if (idx > selectedIndex && idx < selectedIndex + state.slotsNeeded) {
+                    btn.classList.add('preview-selected');
+                }
+            });
+        
             el.step2Next.disabled = false;
-            showToast(`✓ ${slotTime} ${slotAmpm} selected (${state.slotsNeeded} slot${state.slotsNeeded > 1 ? 's' : ''})`, 'success');
+        
+            if (state.slotsNeeded > 1) {
+                const endIndex = selectedIndex + state.slotsNeeded - 1;
+                const endTime = allSlotBtns[endIndex]?.dataset.time || '';
+                showToast(`✓ ${slotTime} से ${endTime} तक selected (${state.slotsNeeded} slots)`, 'success');
+            } else {
+                showToast(`✓ ${slotTime} ${slotAmpm} selected`, 'success');
+            }
         }
-
         // ============================================
         // VALIDATION
         // ============================================
@@ -2043,9 +2072,16 @@
                     }, 1500);
                     return;
                 }
+                if (res.status === 409) {
+                    showToast('⚠️ यह slot अभी book हो गया। कृपया दूसरा slot चुनें।', 'warning');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirm Booking';
+                    if (state.selectedDate) loadSlots(state.selectedDate);
+                    return;
+                }
 
                 if (result.success) {
-                    state.bookingId = result.booking_id || state.rescheduleBookingId;
+                    state.bookingId = result.booking?.booking_id || result.booking_id || state.rescheduleBookingId;
                     showToast(state.isReschedule ? '✅ Booking rescheduled!' : '✅ Booking confirmed!', 'success');
                     showSuccess(result.booking);
                 } else {
