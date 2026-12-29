@@ -1841,20 +1841,26 @@
         
                     let canBook = true;
                     if (!isBooked && !isDisabled && state.slotsNeeded > 1) {
+                        // ✅ Time-based matching (index पर भरोसा मत करो)
+                        const [startH, startM] = s.time.split(':').map(Number);
+                        const startTotalMin = startH * 60 + startM;
+                    
                         for (let j = 1; j < state.slotsNeeded; j++) {
-                            const nextIndex = i + j;
-                            if (nextIndex >= allSlots.length) {
+                            const neededTotalMin = startTotalMin + 15 * j;
+                            const neededH = Math.floor(neededTotalMin / 60);
+                            const neededM = neededTotalMin % 60;
+                            const neededTimeStr = `${String(neededH).padStart(2, '0')}:${String(neededM).padStart(2, '0')}`;
+                    
+                            // Time से actual slot ढूंढो
+                            const nextSlotIndex = allSlots.findIndex(x => x.time === neededTimeStr);
+                    
+                            if (nextSlotIndex === -1 || allSlots[nextSlotIndex].available === false) {
                                 canBook = false;
                                 break;
                             }
-                            const nextSlot = allSlots[nextIndex];
-                            if (nextSlot.available === false) {
-                                canBook = false;
-                                break;
-                            }
+                    
                             if (isToday) {
-                                const [nH, nM] = nextSlot.time.split(':').map(Number);
-                                const nTotalMin = nH * 60 + nM;
+                                const nTotalMin = neededH * 60 + neededM;
                                 if (nTotalMin <= currentTotalMin + 10) {
                                     canBook = false;
                                     break;
@@ -1937,10 +1943,18 @@
         
             el.step2Next.disabled = false;
         
+            // ✅ Safe endTime calculation
             if (state.slotsNeeded > 1) {
                 const endIndex = selectedIndex + state.slotsNeeded - 1;
-                const endTime = allSlotBtns[endIndex]?.dataset.time || '';
-                showToast(`✓ ${slotTime} से ${endTime} तक selected (${state.slotsNeeded} slots)`, 'success');
+                const endBtn = allSlotBtns[endIndex];
+                const endTime = endBtn ? endBtn.dataset.time : '';
+                const endAmpm = endBtn ? endBtn.querySelector('.ampm')?.textContent || '' : '';
+        
+                if (endTime) {
+                    showToast(`✓ ${slotTime} से ${endTime} ${endAmpm} तक selected (${state.slotsNeeded} slots)`, 'success');
+                } else {
+                    showToast(`✓ ${slotTime} ${slotAmpm} selected (${state.slotsNeeded} slots)`, 'success');
+                }
             } else {
                 showToast(`✓ ${slotTime} ${slotAmpm} selected`, 'success');
             }
