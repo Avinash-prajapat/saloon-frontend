@@ -610,13 +610,13 @@
             color: white;
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
         }
-        .slot-btn.preview-selected {
+        .slot-btn.preview-selected:not(.disabled):not(.booked) {
             border-color: var(--primary);
             background: #d1fae5;
             color: var(--primary-dark);
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
         }
-        
+                
         .slot-btn.preview-selected .ampm {
             color: var(--primary-dark);
         }
@@ -1925,25 +1925,42 @@
         
             if (selectedIndex === -1) return;
         
-            // अगर clicked button disabled/booked है तो return
+            const slotsNeeded = state.slotsNeeded || 1;
+        
+            // 1. Clicked button available है या नहीं
             if (allSlotBtns[selectedIndex].classList.contains('disabled') ||
                 allSlotBtns[selectedIndex].classList.contains('booked')) {
                 showToast('⚠️ यह slot उपलब्ध नहीं है', 'warning');
                 return;
             }
         
-            // Consecutive slots के लिए कुल जगह check करो
-            const slotsNeeded = state.slotsNeeded || 1;
+            // 2. कुल जगह है या नहीं (boundary)
             if (selectedIndex + slotsNeeded > allSlotBtns.length) {
+                // ✅ पुरानी highlight हटाओ
+                allSlotBtns.forEach(btn => btn.classList.remove('selected', 'preview-selected'));
+                state.selectedSlot = null;
+                el.step2Next.disabled = true;
                 showToast('⚠️ पर्याप्त slots उपलब्ध नहीं हैं', 'warning');
                 return;
             }
         
+            // 3. ✅ Consecutive slots में कोई booked/disabled तो नहीं?
+            for (let j = 0; j < slotsNeeded; j++) {
+                const btn = allSlotBtns[selectedIndex + j];
+                if (btn.classList.contains('booked') || btn.classList.contains('disabled')) {
+                    // पुरानी highlight हटाओ
+                    allSlotBtns.forEach(b => b.classList.remove('selected', 'preview-selected'));
+                    state.selectedSlot = null;
+                    el.step2Next.disabled = true;
+                    showToast('⚠️ इस समय के आगे कोई slot पहले से बुक या उपलब्ध नहीं है', 'warning');
+                    return;
+                }
+            }
+        
+            // 4. सब ठीक है → select करो
             state.selectedSlot = { id: slotId, time: slotTime, ampm: slotAmpm };
         
-            allSlotBtns.forEach(btn => {
-                btn.classList.remove('selected', 'preview-selected');
-            });
+            allSlotBtns.forEach(btn => btn.classList.remove('selected', 'preview-selected'));
         
             allSlotBtns.forEach((btn, idx) => {
                 if (idx === selectedIndex) {
@@ -1961,11 +1978,7 @@
                 const endTime = endBtn ? endBtn.dataset.time : '';
                 const endAmpm = endBtn ? endBtn.querySelector('.ampm')?.textContent || '' : '';
         
-                if (endTime) {
-                    showToast(`✓ ${slotTime} से ${endTime} ${endAmpm} तक selected (${slotsNeeded} slots)`, 'success');
-                } else {
-                    showToast(`✓ ${slotTime} ${slotAmpm} selected (${slotsNeeded} slots)`, 'success');
-                }
+                showToast(`✓ ${slotTime} से ${endTime} ${endAmpm} तक selected (${slotsNeeded} slots)`, 'success');
             } else {
                 showToast(`✓ ${slotTime} ${slotAmpm} selected`, 'success');
             }
