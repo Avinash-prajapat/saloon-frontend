@@ -1746,13 +1746,32 @@
         // ============================================
         // SETUP DATE PICKER
         // ============================================
+        // ============================================
+        // SETUP DATE PICKER — WITH TUESDAY CHECK
+        // ============================================
         function setupDatePicker() {
             const today = new Date();
-            const minDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-            el.bookingDate.min = minDate;
-            el.bookingDate.value = minDate;
-            state.selectedDate = minDate;
+            const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         
+            el.bookingDate.min = minDate;
+        
+            // ✅ अगर आज Tuesday है → अगले दिन (Wednesday) set करो
+            let initialDate = minDate;
+            const todayObj = new Date(minDate + 'T00:00:00');
+        
+            if (todayObj.getDay() === 2) {
+                const nextDay = new Date(todayObj);
+                nextDay.setDate(nextDay.getDate() + 1);
+                initialDate = `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
+                setTimeout(() => {
+                    showToast('⚠️ आज मंगलवार है (सैलून बंद)। कृपया दूसरी date चुनें।', 'warning');
+                }, 500);
+            }
+        
+            el.bookingDate.value = initialDate;
+            state.selectedDate = initialDate;
+        
+            // ✅ Date change event
             el.bookingDate.addEventListener('change', function() {
                 const selected = new Date(this.value + 'T00:00:00');
         
@@ -1769,7 +1788,7 @@
                 loadSlots(this.value);
             });
         
-            loadSlots(minDate);
+            loadSlots(initialDate);
         }
 
         // ============================================
